@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caixa de Entrada Suspeita: treino contra phishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f3ff;--surface:#fff;--ink:#17123f;--muted:#5d5a7e;--line:#e0dcf5;--pri:#5b3df5;--pritext:#fff;
+  --mark:#d8ff4f;--marktext:#17123f;--bad:#e5384f;--ok:#12805c;--glow:rgba(91,61,245,.16);
+  --disp:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#0d0b22;--surface:#171435;--ink:#eeebff;--muted:#a29fc6;--line:#2c2860;--pri:#9b86ff;--pritext:#0d0b22;--bad:#ff7a8c;--ok:#5fe0b0;--glow:rgba(155,134,255,.18)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d0b22;--surface:#171435;--ink:#eeebff;--muted:#a29fc6;--line:#2c2860;--pri:#9b86ff;--pritext:#0d0b22;--bad:#ff7a8c;--ok:#5fe0b0;--glow:rgba(155,134,255,.18)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 17px/1.6 var(--sans);background:radial-gradient(900px 420px at 85% -80px,var(--glow),transparent 70%),var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--disp);line-height:1.08;margin:0 0 .5em;font-weight:800;letter-spacing:-.025em}
+h1{font-size:clamp(2.2rem,4.5vw,3.4rem);max-width:20ch}
+h2{font-size:clamp(1.7rem,4vw,2.5rem)}
+p{margin:0 0 1em;max-width:60ch}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{font-family:var(--disp);font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.top button{font:inherit;font-size:.88rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 16px;cursor:pointer}
+section{padding:60px 0}
+.hero{padding-top:14px}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:32px}
+.btn{font:600 1rem var(--sans);background:var(--pri);color:var(--pritext);border:0;border-radius:99px;padding:13px 24px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+
+.mail{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -24px var(--glow),0 2px 0 var(--line);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.dots{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mail-head{padding:14px 20px;border-bottom:1px solid var(--line);font-size:.92rem}
+.mail-head div{margin:3px 0}
+.mail-head b{display:inline-block;width:4.4rem;color:var(--muted);font-weight:500}
+.mail-body{padding:20px;font-size:.98rem}
+.mail-body p{margin:0 0 .9em}
+.fee{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:1em 0}
+.status{min-height:2.4rem;border-top:1px solid var(--line);padding:9px 20px;font:400 .78rem var(--mono);color:var(--muted);word-break:break-all}
+[data-f],[data-d]{font:inherit;color:inherit;background:none;border:0;padding:0 2px;margin:0;cursor:pointer;text-align:left;border-radius:4px;display:inline}
+[data-f]:hover,[data-d]:hover{background:color-mix(in srgb,var(--mark) 65%,transparent);color:var(--marktext)}
+[data-f].found{background:var(--mark);color:var(--marktext)}
+.cta{display:inline-block;background:var(--pri);color:var(--pritext);border-radius:99px;padding:10px 22px;font-weight:600}
+.cta[data-f]:hover{background:var(--pri);color:var(--pritext)}
+.cta[data-f].found{background:var(--mark);color:var(--marktext)}
+.counter{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-weight:600}
+.bar{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .35s}
+.flags{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flags li{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:.92rem;color:var(--muted)}
+.flags li.on{border:1px solid var(--line);border-left:6px solid var(--mark);background:var(--surface);color:var(--ink)}
+.flags li b{display:block;font-family:var(--disp);font-size:1.05rem}
+.note{min-height:1.6em;font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.win{display:none;margin-top:14px;padding:16px;border-radius:14px;background:var(--surface);border:1.5px solid var(--ok)}
+.win.show{display:block}
+
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px;max-width:780px}
+.q-meta{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-bottom:10px}
+.qbar{height:6px;background:var(--line);border-radius:99px;margin-bottom:18px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.msg{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;background:var(--bg);font-size:.95rem}
+.msg .who{font-weight:600}.msg .sub{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.msg.wpp{background:#e7f5e8;color:#10230f;border-radius:4px 16px 16px 16px}
+.msg.sms{background:#e9ecf4;color:#12172b;border-radius:18px}
+.msg.wpp .sub,.msg.sms .sub{color:#4b5563}
+.lk{display:inline-block;margin-top:8px;color:var(--pri);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+.msg.wpp .lk,.msg.sms .lk{color:#1558c0}
+.att{display:inline-flex;gap:8px;align-items:center;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.88rem;background:var(--surface)}
+.insp{font:inherit;font-size:.88rem;background:none;border:0;color:var(--pri);cursor:pointer;padding:4px 0;margin-bottom:10px;text-decoration:underline;text-underline-offset:3px}
+.detail{display:none;font:400 .8rem/1.6 var(--mono);border:1px dashed var(--pri);border-radius:12px;padding:10px 14px;margin-bottom:14px;word-break:break-all}
+.detail.show{display:block}
+.answers{display:flex;gap:10px;flex-wrap:wrap}
+.answers .btn{flex:1;min-width:140px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;border-left:6px solid var(--line);background:var(--bg)}
+.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}.fb strong{display:block}
+.result .score{font-family:var(--disp);font-weight:800;font-size:3.6rem;line-height:1}
+
+.rules{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px}
+.rule h3{font-size:1.25rem}.rule p{margin:0;font-size:.95rem;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;max-width:780px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.steps li::before{content:counter(s);font-family:var(--disp);font-weight:800;font-size:1.6rem;color:var(--bad);line-height:1.2}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;font-size:.9rem;color:var(--muted)}
+@media (min-width:860px){
+  .hero-grid{grid-template-columns:1fr 1fr;align-items:start;gap:48px}
+  .mail{margin-top:44px}
+  .rules{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="brand">Caixa de Entrada Suspeita</span><button id="theme" type="button" aria-label="Alternar tema claro ou escuro">Tema</button></header>
+
+  <section class="hero" id="treino">
+    <div class="hero-grid">
+      <div>
+        <h1>Chegou um e-mail às 8h47. Quantos sinais de golpe você vê?</h1>
+        <p class="muted">A “encomenda retida” é um clássico que cai na caixa de entrada de universitários o tempo todo. Clique nos trechos suspeitos do e-mail ao lado e descubra por que cada um entrega a fraude.</p>
+        <p class="muted" style="font-size:.86rem">Projeto educativo. A empresa “LogiPronto” e todos os endereços desta página são fictícios.</p>
+        <div class="counter"><span id="count">0 de 6</span><div class="bar"><i id="barfill"></i></div></div>
+        <ul class="flags" id="flags"></ul>
+        <div class="win" id="win"><strong>Você achou os 6 sinais.</strong> Agora encare o quiz, com situações bem mais próximas do seu dia a dia. <a href="#quiz" style="color:var(--pri)">Ir para o quiz</a></div>
+      </div>
+      <div>
+        <article class="mail" aria-label="E-mail de exemplo, simulado">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="mail-head">
+            <div><b>De</b> LogiPronto &lt;<button type="button" data-f="f1">atendimento@logipronto-entregas.co</button>&gt;</div>
+            <div><b>Para</b> <button type="button" data-d="Seu e-mail universitário está aqui. Isso é normal: golpistas compram ou vazam listas de e-mails de alunos.">joao.silva@aluno.universidade.edu.br</button></div>
+            <div><b>Assunto</b> <button type="button" data-f="f2">URGENTE: sua encomenda será devolvida em 24h</button></div>
+          </div>
+          <div class="mail-body">
+            <p><button type="button" data-f="f3">Prezado cliente,</button></p>
+            <p>Uma encomenda em seu nome está retida em nosso centro de distribuição. <button type="button" data-f="f4">Sem o pagamento da taxa, o pacote será devolvido ao remetente e você perderá o valor da compra.</button></p>
+            <div class="fee"><button type="button" data-d="Valores baixos fazem parte do golpe: o objetivo real é roubar os dados do seu cartão, não os R$ 14,90.">Taxa de liberação: R$ 14,90</button></div>
+            <p><button type="button" class="cta" data-f="f5" id="link">Pagar taxa e liberar</button></p>
+            <p><button type="button" data-f="f6">Caso nao regularize, seu pacote sera devolvido sem aviso. Nao responda esse e-mail.</button></p>
+            <p class="muted" style="font-size:.88rem;margin:0">Equipe LogiPronto</p>
+          </div>
+          <div class="status" id="status" aria-live="polite">Passe o mouse ou toque no botão para ver o endereço real do link.</div>
+        </article>
+        <p class="note" id="note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2>Golpe ou legítimo?</h2>
+    <p class="muted">Oito mensagens como as que chegam no seu e-mail, WhatsApp e SMS. Antes de decidir, use “Inspecionar” para ver o que não aparece à primeira vista. Alguns exemplos são legítimos de verdade.</p>
+    <div class="quiz" id="quizbox"></div>
+  </section>
+
+  <section id="regras">
+    <h2>Três hábitos que protegem você</h2>
+    <div class="rules">
+      <div class="rule"><h3>Pare antes de clicar</h3><p>Urgência, medo e promessa de dinheiro fácil são a isca. Se a mensagem pede pressa, respire e confira.</p></div>
+      <div class="rule"><h3>Confira origem e destino</h3><p>Olhe o domínio do remetente e o endereço real do link. Na dúvida, abra o site oficial digitando você mesmo.</p></div>
+      <div class="rule"><h3>Confirme por outro canal</h3><p>Pedido de Pix, senha ou código? Ligue para a pessoa ou fale com a secretaria pelo canal oficial antes.</p></div>
+    </div>
+  </section>
+
+  <section id="caiu">
+    <h2>Cliquei no link. E agora?</h2>
+    <p class="muted">Acontece com gente esperta. O que conta é a rapidez da resposta.</p>
+    <ol class="steps">
+      <li><div><strong>Pare de preencher.</strong> Se já digitou dados, anote exatamente quais foram.</div></li>
+      <li><div><strong>Troque as senhas</strong> da conta atingida e de qualquer outra onde usa a mesma senha, e ative a verificação em duas etapas.</div></li>
+      <li><div><strong>Se passou dados de cartão,</strong> ligue para o banco e bloqueie o cartão.</div></li>
+      <li><div><strong>Avise a TI da universidade</strong> e guarde o e-mail original para análise.</div></li>
+      <li><div><strong>Registre um B.O.</strong> se houve prejuízo financeiro.</div></li>
+    </ol>
+  </section>
+
+  <footer><strong>Sobre o projeto.</strong> Iniciativa de educação e segurança digital voltada a universitários. Todo o conteúdo é simulado e nenhum dado é coletado ou enviado.</footer>
+</div>
+
+<script>
+(function(){
+  var FLAGS={
+    f1:["Domínio do remetente","O nome exibido parece oficial, mas o endereço usa “logipronto-entregas.co”, um domínio diferente do site da empresa."],
+    f2:["Urgência artificial","Prazo curto e ameaça de perda existem para você agir sem pensar."],
+    f3:["Saudação genérica","Uma transportadora de verdade sabe seu nome. “Prezado cliente” serve para milhares de vítimas ao mesmo tempo."],
+    f4:["Pressão e ameaça","A mensagem mistura culpa e medo de perder dinheiro para empurrar você ao pagamento."],
+    f5:["Link com destino diferente","O botão leva a “logipronto-taxa.xyz/pagar”, um endereço sem relação com a empresa. Sempre confira antes de clicar."],
+    f6:["Português e assinatura","Faltam acentos e a mensagem não traz CNPJ, telefone nem canal oficial. Erros e vazios assim são comuns em golpes."]
+  };
+  var found={},total=6,list=document.getElementById("flags"),note=document.getElementById("note");
+  Object.keys(FLAGS).forEach(function(k){var li=document.createElement("li");li.id="li-"+k;li.textContent="Sinal ainda não encontrado.";list.appendChild(li);});
+  document.querySelectorAll("[data-f]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var k=el.getAttribute("data-f");if(found[k])return;
+      found[k]=true;el.classList.add("found");
+      var li=document.getElementById("li-"+k);li.className="on";li.innerHTML="<b></b><span></span>";
+      li.firstChild.textContent=FLAGS[k][0];li.lastChild.textContent=FLAGS[k][1];
+      var n=Object.keys(found).length;
+      document.getElementById("count").textContent=n+" de "+total;
+      document.getElementById("barfill").style.width=(n/total*100)+"%";note.textContent="";
+      if(n===total)document.getElementById("win").classList.add("show");
+    });
+  });
+  document.querySelectorAll("[data-d]").forEach(function(el){el.addEventListener("click",function(){note.textContent=el.getAttribute("data-d");});});
+  var st=document.getElementById("status"),lk=document.getElementById("link"),def=st.textContent;
+  function show(){st.textContent="Endereço real: https://logipronto-taxa.xyz/pagar?id=88213";}
+  function hide(){st.textContent=def;}
+  lk.addEventListener("mouseenter",show);lk.addEventListener("focus",show);lk.addEventListener("mouseleave",hide);lk.addEventListener("blur",hide);
+
+  /* quiz */
+  var Q=[
+   {ch:"email",who:"Secretaria Acadêmica",addr:"secretaria@univ-matricula.com",subj:"Pendência na rematrícula: acesso ao portal será bloqueado em 48h",body:"Identificamos uma divergência no seu cadastro. Confirme seus dados e a senha do portal para manter a matrícula ativa.",link:"portal.universidade.edu.br/rematricula",real:"https://rematricula-portaluni.com/login",scam:true,why:"O domínio não é o da universidade (que termina em .edu.br), o link engana e nenhuma secretaria pede sua senha por e-mail."},
+   {ch:"wpp",who:"+55 11 9 8812-0043",addr:"Número desconhecido, sem foto, conversa iniciada agora",body:"Oi! Vi seu perfil no LinkedIn. Vaga de estágio 100% remoto, R$ 4.800/mês, sem experiência. Só falta pagar o kit de treinamento de R$ 89 por Pix para garantir sua vaga.",scam:true,why:"Salário alto sem processo seletivo e cobrança para “garantir a vaga” são a marca do golpe da falsa vaga. Empresa séria não cobra para contratar."},
+   {ch:"email",who:"Google Sala de Aula",addr:"no-reply@classroom.google.com",subj:"Prof. Renata Alves convidou você para a turma “Cálculo II – 2026/2”",body:"Participe da turma para acessar materiais e atividades.",link:"Participar da turma",real:"https://classroom.google.com/c/…",scam:false,why:"Remetente e destino são os domínios oficiais do Google e o convite combina com uma disciplina que você realmente cursa. Na dúvida, abra o Classroom direto no navegador."},
+   {ch:"sms",who:"AGÊNCIA-BOLSAS",addr:"Remetente alfanumérico, sem histórico de conversas",body:"Sua bolsa de iniciação científica será suspensa. Regularize o cadastro hoje: bolsas-regulariza.top/cadastro",link:"bolsas-regulariza.top/cadastro",real:"https://bolsas-regulariza.top/cadastro",scam:true,why:"A terminação .top, a ameaça de suspensão e o prazo “hoje” são clássicos. Programas de bolsa avisam pelo portal oficial ou pelo seu orientador."},
+   {ch:"wpp",who:"Lucas (Turma 2026)",addr:"Número novo. Mensagem: “mudei de número, salva aí”. Foto de perfil diferente.",body:"Mano, travou meu app do banco e preciso pagar o aluguel hoje. Faz um Pix de R$ 150 pra mim? Te devolvo amanhã sem falta.",scam:true,why:"Conta clonada ou número falso de alguém que você conhece. Antes de qualquer Pix, ligue para a pessoa ou pergunte algo que só ela saberia."},
+   {ch:"email",who:"Biblioteca Central",addr:"biblioteca@universidade.edu.br",subj:"Seu empréstimo vence amanhã",body:"O livro “Estruturas de Dados em Python” vence em 27/11. Renove pelo catálogo online ou devolva no balcão.",link:"biblioteca.universidade.edu.br/renovar",real:"https://biblioteca.universidade.edu.br/renovar",scam:false,why:"Domínio da própria universidade, o conteúdo bate com um empréstimo seu e não há pressão nem pedido de dados sensíveis."},
+   {ch:"email",who:"Comissão de Ética",addr:"etica@univ-edu-br.org",subj:"Seu TCC foi sinalizado por plágio: leia o laudo anexo",body:"Foi aberto um processo disciplinar. Abra o laudo anexo e responda em até 24h para evitar a reprovação.",att:"laudo_plagio_TCC.pdf.exe",scam:true,why:"A extensão dupla “.pdf.exe” é um programa, não um PDF. Somam-se o pânico acadêmico, o prazo curto e um domínio que imita a instituição."},
+   {ch:"email",who:"Prof. Marcos Ribeiro",addr:"marcos.ribeiro@universidade.edu.br",subj:"Prova de Redes: sala alterada",body:"Pessoal, a prova de quinta passa para a sala B-204, mesmo horário. A mudança já está no mural do departamento.",scam:false,why:"Remetente institucional, informação simples e verificável no mural, sem links nem pedidos. Nem toda mensagem é golpe, e desconfiar de tudo também cansa."}
+  ];
+  var box=document.getElementById("quizbox"),i=0,score=0;
+  function frame(q){
+    var h="";
+    if(q.ch==="email")h+='<div class="msg"><div class="who">'+q.who+'</div><div class="sub">'+q.addr+'</div><div style="font-weight:600;margin-bottom:6px">'+q.subj+'</div>';
+    else h+='<div class="msg '+q.ch+'"><div class="who">'+q.who+'</div><div class="sub">'+(q.ch==="wpp"?"WhatsApp":"SMS")+'</div>';
+    h+='<div>'+q.body+'</div>';
+    if(q.link)h+='<span class="lk">'+q.link+'</span>';
+    if(q.att)h+='<div><span class="att">📎 '+q.att+'</span></div>';
+    return h+'</div>';
+  }
+  function render(){
+    if(i>=Q.length){
+      var m=score>=7?"Olho treinado. Mande o link para a turma.":score>=5?"Bom resultado, mas revise os sinais que escaparam.":"Dá para melhorar. Refaça o quiz e use a inspeção.";
+      box.innerHTML='<div class="result"><div class="score">'+score+'/'+Q.length+'</div><p style="margin-top:12px"></p><button class="btn" type="button" id="again">Tentar de novo</button></div>';
+      box.querySelector("p").textContent=m;
+      document.getElementById("again").onclick=function(){i=0;score=0;render();};return;
+    }
+    var q=Q[i];
+    box.innerHTML='<div class="q-meta"><span>Mensagem '+(i+1)+' de '+Q.length+'</span><span>Acertos: '+score+'</span></div><div class="qbar"><i style="width:'+(i/Q.length*100)+'%"></i></div>'+frame(q)+
+      '<button class="insp" type="button" id="insp">Inspecionar mensagem</button><div class="detail" id="detail"></div>'+
+      '<div class="answers"><button class="btn" type="button" data-a="1">É golpe</button><button class="btn ghost" type="button" data-a="0">É legítimo</button></div><div id="fb" aria-live="polite"></div>';
+    var d=[];d.push("Origem: "+q.addr);if(q.real)d.push("Destino real do link: "+q.real);if(q.att)d.push("Tipo real do arquivo: executável (.exe)");
+    document.getElementById("detail").innerHTML=d.join("<br>");
+    document.getElementById("insp").onclick=function(){document.getElementById("detail").classList.toggle("show");};
+    box.querySelectorAll("[data-a]").forEach(function(b){
+      b.onclick=function(){
+        var ok=(b.getAttribute("data-a")==="1")===q.scam;if(ok)score++;
+        box.querySelectorAll("[data-a]").forEach(function(x){x.disabled=true;});
+        document.getElementById("detail").classList.add("show");
+        var fb=document.getElementById("fb");
+        fb.innerHTML='<div class="fb '+(ok?"good":"bad")+'"><strong></strong><span></span></div><p style="margin-top:14px"><button class="btn" type="button" id="next"></button></p>';
+        fb.querySelector("strong").textContent=(ok?"Acertou. ":"Não foi dessa vez. ")+(q.scam?"Era golpe.":"Era legítimo.");
+        fb.querySelector("span").textContent=q.why;
+        var nx=document.getElementById("next");nx.textContent=i===Q.length-1?"Ver resultado":"Próxima";
+        nx.onclick=function(){i++;render();};nx.focus();
+      };
+    });
+  }
+  render();
+
+  var root=document.documentElement;
+  document.getElementById("theme").onclick=function(){
+    var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme",dark?"light":"dark");
+  };
+})();
+</script>
+</body>
+</html>
